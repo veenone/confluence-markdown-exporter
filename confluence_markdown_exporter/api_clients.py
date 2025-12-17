@@ -36,7 +36,25 @@ class ApiClientFactory:
     """Factory for creating authenticated Confluence and Jira API clients with retry config."""
 
     def __init__(self, connection_config: dict[str, Any]) -> None:
-        self.connection_config = connection_config
+        self.connection_config = self._process_ssl_config(connection_config)
+
+    def _process_ssl_config(self, config: dict[str, Any]) -> dict[str, Any]:
+        """Process SSL configuration to handle CA certificate path.
+
+        The atlassian-python-api library accepts verify_ssl as either:
+        - True: verify SSL with system default CA bundle
+        - False: skip SSL verification
+        - str: path to CA certificate bundle for verification
+
+        If ca_cert_path is set and verify_ssl is True, use the CA cert path for verification.
+        """
+        processed = config.copy()
+        ca_cert_path = processed.pop("ca_cert_path", "")
+
+        if ca_cert_path and processed.get("verify_ssl", True):
+            processed["verify_ssl"] = ca_cert_path
+
+        return processed
 
     def create_confluence(self, auth: ApiDetails) -> ConfluenceApiSdk:
         try:

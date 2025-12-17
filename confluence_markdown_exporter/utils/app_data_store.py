@@ -69,6 +69,20 @@ class ConnectionConfig(BaseModel):
             "Set to False only if you are sure about the security of your connection."
         ),
     )
+    ca_cert_path: str = Field(
+        default="",
+        title="CA Certificate Path",
+        description=(
+            "Path to a CA certificate bundle or directory for SSL verification. "
+            "Use this when connecting to an internally hosted Confluence/Jira instance "
+            "with a self-signed certificate or a certificate signed by an internal CA. "
+            "Leave empty to use the system default CA bundle."
+        ),
+        examples=[
+            "/etc/ssl/certs/ca-certificates.crt",
+            "/path/to/internal-ca.pem",
+        ],
+    )
 
 
 class ApiDetails(BaseModel):

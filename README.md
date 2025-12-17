@@ -154,6 +154,7 @@ This will open a menu where you can:
 | connection_config.max_backoff_retries | Maximum number of retry attempts                                                                                      | 5                                                                   |
 | connection_config.retry_status_codes  | HTTP status codes that trigger a retry                                                                                | \[413, 429, 502, 503, 504\]                                         |
 | connection_config.verify_ssl          | Whether to verify SSL certificates for HTTPS requests.                                                                | True                                                                |
+| connection_config.ca_cert_path        | Path to CA certificate bundle for SSL verification (for internally hosted instances).                                 | ""                                                                  |
 | auth.confluence.url                   | Confluence instance URL                                                                                               | ""                                                                  |
 | auth.confluence.username              | Confluence username/email                                                                                             | ""                                                                  |
 | auth.confluence.api_token             | Confluence API token                                                                                                  | ""                                                                  |
@@ -192,6 +193,33 @@ export CME_CONFIG_PATH=/path/to/your/custom_config.json
 ```
 
 This is useful for using different configs for different environments or for scripting.
+
+### Internal/Self-Hosted Confluence Instances
+
+When connecting to an internally hosted Confluence instance that uses a self-signed certificate or a certificate signed by an internal Certificate Authority (CA), you may encounter SSL verification errors. Instead of disabling SSL verification entirely (which is insecure), you can configure the path to your CA certificate bundle:
+
+1. Run the interactive configuration:
+   ```sh
+   confluence-markdown-exporter config
+   ```
+
+2. Navigate to `connection_config` and set `ca_cert_path` to the path of your CA certificate file:
+   - Linux: Often `/etc/ssl/certs/ca-certificates.crt` or a custom path like `/path/to/internal-ca.pem`
+   - macOS: Often `/etc/ssl/cert.pem` or export your certificate from Keychain
+   - Windows: Export your certificate and provide the full path
+
+Alternatively, you can set this in your config JSON file directly:
+
+```json
+{
+  "connection_config": {
+    "verify_ssl": true,
+    "ca_cert_path": "/path/to/your/ca-bundle.pem"
+  }
+}
+```
+
+If you need to completely disable SSL verification (not recommended), set `connection_config.verify_ssl` to `false`.
 
 ## Update
 
